@@ -1,22 +1,30 @@
 package dev.moon.programming.quotes.dao;
 
 import dev.moon.programming.quotes.dto.CreateQuote;
-import dev.moon.programming.quotes.dto.Quote;
+import dev.moon.programming.quotes.model.Quote;
 import dev.moon.programming.quotes.dto.QuoteStats;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class QuoteDao {
   private final static HashMap<Integer, Quote> quoteDb = new HashMap<>();
-  private final AtomicInteger lastId = new AtomicInteger(3);
+  private final static AtomicInteger lastId = new AtomicInteger(3);
 
   public QuoteDao() {
-    quoteDb.put(1, new Quote(1, "The first 90% of the code accounts for the first 90% of the development time.\nThe remaining 10% of the code accounts for the other 90% of the development time", "Tom Cargill", LocalDateTime.now()));
-    quoteDb.put(2, new Quote(2, "Some people, when confronted with a problem, think \"I know, I'll use regular expressions.\" Now they have two problems", "Jamie Zawinski", LocalDateTime.now()));
+  }
+
+  public void clearQuoteDb() {
+    quoteDb.clear();
+
+    quoteDb.put(1, new Quote(1, "The first 90% of the code accounts for the first 90% of the development time.\nThe remaining 10% of the code accounts for the other 90% of the development time", "Tom Cargill",  LocalDateTime.now()));
+    quoteDb.put(2, new Quote(2, "Some people, when confronted with a problem, think \"I know, I'll use regular expressions.\" Now they have two problems", "Jamie Zawinski",  LocalDateTime.now()));
     quoteDb.put(3, new Quote(3, "Most good programmers do programming not because they expect to get paid or get adulation by the public, but because it is fun to program", "Linus Torvalds", LocalDateTime.now()));
+
+    lastId.set(3);
   }
 
   public Quote getQuoteWithID(Integer id) {
@@ -50,4 +58,13 @@ public class QuoteDao {
     return new QuoteStats(newestQuote, oldestQuote, countQuotes);
   }
 
+  public List<Quote> getAllQuotes() {
+    return quoteDb.values().stream()
+            .sorted(Comparator.comparing(Quote::author, String.CASE_INSENSITIVE_ORDER))
+            .toList();
+  }
+
+  public boolean deleteQuote(Integer id) {
+    return quoteDb.remove(id) != null;
+  }
 }

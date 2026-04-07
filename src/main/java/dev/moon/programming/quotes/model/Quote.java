@@ -1,4 +1,4 @@
-package dev.moon.programming.quotes.dto;
+package dev.moon.programming.quotes.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -10,3 +10,4 @@ public record Quote(Integer id, String text, String author,
                     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
                     LocalDateTime createdDate) implements Serializable {
 }
+
