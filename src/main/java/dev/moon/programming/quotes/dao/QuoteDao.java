@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class QuoteDao {
   private final static HashMap<Integer, Quote> quoteDb = new HashMap<>();
-  private final static AtomicInteger lastId = new AtomicInteger(3);
+  private final static AtomicInteger lastId = new AtomicInteger(0);
 
   public QuoteDao() {
   }
