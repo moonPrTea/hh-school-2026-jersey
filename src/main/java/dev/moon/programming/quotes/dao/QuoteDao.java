@@ -6,12 +6,12 @@ import dev.moon.programming.quotes.dto.QuoteStats;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class QuoteDao {
-  private final static HashMap<Integer, Quote> quoteDb = new HashMap<>();
+  private final static ConcurrentHashMap<Integer, Quote> quoteDb = new ConcurrentHashMap<>();
   private final static AtomicInteger lastId = new AtomicInteger(0);
 
   public QuoteDao() {

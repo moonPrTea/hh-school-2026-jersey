@@ -5,29 +5,34 @@ import dev.moon.programming.quotes.dto.QuoteStats;
 import dev.moon.programming.quotes.model.Quote;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.test.JerseyTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 
 public class QuoteResourceTest extends JerseyTest {
 
-  private static final QuoteDao quoteDao = new QuoteDao();
+  private QuoteDao quoteDao;
+
+  @Override
+  protected Application configure() {
+    quoteDao = new QuoteDao();
+    quoteDao.clearQuoteDb();
+
+    return new ResourceConfig().register(new QuoteResource(quoteDao));
+  }
 
   @BeforeEach
   public void prepareData() {
     quoteDao.clearQuoteDb();
   }
-
-  @Override
-  protected Application configure() {
-    return new ResourceConfig(QuoteResource.class);
-  }
-
 
   @Test
   public void testCreateQuoteSuccessfully() {
@@ -67,10 +72,10 @@ public class QuoteResourceTest extends JerseyTest {
   public void testGetQuoteByIdShouldRaiseNotFoundStatus() {
     Response response = target("/quote/100")
             .request().get();
-    String statusMessage = response.readEntity(String.class);
+    Map<String, String> errorJson = response.readEntity(new GenericType<Map<String, String>>() {});
 
     assertEquals(404, response.getStatus());
-    assertEquals("It seems that quote with id: 100 doesn't exist", statusMessage);
+    assertEquals("It seems that quote with id: 100 doesn't exist", errorJson.get("message"));
   }
 
   @Test

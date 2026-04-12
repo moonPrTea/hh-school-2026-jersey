@@ -8,14 +8,23 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Path("/quote")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class QuoteResource {
-    private static final QuoteDao quoteDao = new QuoteDao();
+    private static QuoteDao quoteDao = new QuoteDao();
 
+    public QuoteResource() {
+        this(new QuoteDao());
+    }
+
+    public QuoteResource(QuoteDao quoteDao) {
+        this.quoteDao = quoteDao;
+    }
 
     @Path("/{id}")
     @GET
@@ -23,9 +32,13 @@ public class QuoteResource {
         Quote quote = quoteDao.getQuoteWithID(id);
 
         if (quote == null) {
+            Map<String, String> errorJson = new HashMap<>(Map.of(
+                    "message", String.format("It seems that quote with id: %s doesn't exist", id)
+            ));
+
             return Response
                     .status(Response.Status.NOT_FOUND)
-                    .entity(String.format("It seems that quote with id: %s doesn't exist", id)).build();
+                    .entity(errorJson).build();
         }
 
         return Response.ok(quote).build();
@@ -55,9 +68,13 @@ public class QuoteResource {
         boolean successDelete = quoteDao.deleteQuote(id);
 
         if (!successDelete) {
+            Map<String, String> errorJson = new HashMap<>(Map.of(
+                    "message", String.format("Quote with id: %s was not found", id)
+            ));
+
             return Response
                     .status(Response.Status.NOT_FOUND)
-                    .entity(String.format("Quote with id: %s was not found", id)).build();
+                    .entity(errorJson).build();
         }
 
         return Response
